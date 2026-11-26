@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>*{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>K-aro — Your Korean Birth Element</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Find your Korean Saju day pillar and element from your birthday. Get a shareable K-aro card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Outfit:wght@400;600;800&family=Noto+Sans+KR:wght@500;700&display=swap">
+<style>
+/* 레이아웃: 밤하늘 한 단. 입력 → 카드(9:16 캔버스) → 설명 → 결제 의향 버튼. 색은 오방색(목 청록 · 화 주홍 · 토 황토 · 금 백금 · 수 남흑)에서 */
+:root{--bg:#14121c;--panel:#1e1b29;--ink:#f3eef8;--mut:#a69fb7;--line:#332e44;--acc:#e8b44f;--wood:#2f9e7a;--fire:#e0533d;--earth:#d4a03c;--metal:#c9ccd6;--water:#3a5bb8;
+  --disp:"Outfit",system-ui,sans-serif;--ko:"Gowun Batang","Noto Sans KR",serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(1200px 600px at 50% -10%,#2a2240,var(--bg));background-color:var(--bg);color:var(--ink);font:16px/1.65 var(--disp);margin:0;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding-block:40px 80px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.brand{font:800 14px var(--disp);letter-spacing:.3em;color:var(--acc)}
+h1{font:800 clamp(30px,7vw,46px)/1.1 var(--disp);margin:10px 0 10px;text-wrap:balance}
+h1 span{font-family:var(--ko);color:var(--acc)}
+.lead{color:var(--mut);margin:0 0 22px;max-width:34em}
+form{display:flex;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+label{flex:1 1 220px;display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input[type=date]{font:600 17px var(--disp);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+button{border:0;border-radius:12px;background:var(--acc);color:#1b1608;font:800 16px var(--disp);padding:12px 20px;cursor:pointer;align-self:flex-end}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:12px;color:var(--mut);margin:8px 2px 0}
+#out{margin-top:26px}
+.cardwrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:560px){.cardwrap{grid-template-columns:1fr}}
+#card{width:100%;max-width:260px;border-radius:18px;display:block;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.save{font-size:12px;color:var(--mut);margin-top:6px}
+.read h2{font:800 24px/1.2 var(--disp);margin:0 0 4px}
+.read .ko{font:700 18px var(--ko);color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips span{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px}
+.read p{color:#d9d2e6;margin:8px 0}
+.lock{margin-top:16px;background:var(--panel);border:1px dashed var(--acc);border-radius:16px;padding:14px}
+.lock b{display:block}
+.lock ul{margin:6px 0 10px;padding-left:18px;color:var(--mut);font-size:14px}
+.lock .btn{display:inline-block;background:var(--acc);color:#1b1608;font-weight:800;border-radius:12px;padding:10px 16px;text-decoration:none}
+.thanks{color:var(--acc);font-size:14px;margin-top:8px}
+.what{margin-top:44px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+.what b{color:var(--ink)}
+footer{color:var(--mut);font-size:12px;margin-top:30px}
+</style>
+<div class="wrap">
+  <div class="brand">K-ARO</div>
+  <h1>Your Korean birth element <span>일주</span></h1>
+  <p class="lead">In Korea, people read <b>saju</b> (사주) — four pillars from your birth time. The most personal one is your <b>day pillar</b>: one of 60 element-and-animal pairs. Find yours in 5 seconds.</p>
+  <form id="f">
+    <label for="d">Your birthday<input type="date" id="d" required min="1920-01-01" max="2026-12-31" value="1998-07-15"></label>
+    <button type="submit">Reveal my card</button>
+  </form>
+  <p class="hint">Born between 11 pm and midnight? Many Korean readers count that as the next day — try both.</p>
+  <div id="out" aria-live="polite"></div>
+  <div class="what"><b>How this works.</b> Your day pillar is calculated with the traditional 60-day cycle (we check it against Korean almanacs: 1 Jan 2000 = 戊午 무오). No birth time needed for this card. For fun and self-reflection — not advice.</div>
+  <footer>K-aro · coming soon · built in Seoul</footer>
+</div>
+<script>
+/* 설정: 대기자 폼 주소(Tally·구글 폼). 비어 있으면 '고마워요'만 표시 */
+const FORM_URL = "";
+const STEMS=[["甲","갑","Yang","Wood","The Great Tree","Upright, a natural leader, grows toward the light no matter what."],
+["乙","을","Yin","Wood","The Climbing Vine","Flexible and quietly persistent; finds a way around every wall."],
+["丙","병","Yang","Fire","The Sun","Warm, generous, impossible to ignore when you walk in."],
+["丁","정","Yin","Fire","The Candle","Focused, gentle light; people tell you secrets."],
+["戊","무","Yang","Earth","The Mountain","Steady and trusted; the friend everyone leans on."],
+["己","기","Yin","Earth","The Garden","Nurturing and practical; you make things grow."],
+["庚","경","Yang","Metal","The Sword","Direct, brave, allergic to nonsense."],
+["辛","신","Yin","Metal","The Jewel","Refined taste, high standards, quietly sparkling."],
+["壬","임","Yang","Water","The Ocean","Big-picture, restless, full of ideas."],
+["癸","계","Yin","Water","The Rain","Intuitive and soft-spoken; you notice what others miss."]];
+const BR=[["子","자","Rat"],["丑","축","Ox"],["寅","인","Tiger"],["卯","묘","Rabbit"],["辰","진","Dragon"],["巳","사","Snake"],["午","오","Horse"],["未","미","Goat"],["申","신","Monkey"],["酉","유","Rooster"],["戌","술","Dog"],["亥","해","Pig"]];
+const EL={Wood:["#2f9e7a","#123d31","목 木"],Fire:["#e0533d","#4a1712","화 火"],Earth:["#d4a03c","#47340f","토 土"],Metal:["#c9ccd6","#3a3d47","금 金"],Water:["#3a5bb8","#0e1a3d","수 水"]};
+const KEY={Wood:["growth","kindness","new starts"],Fire:["passion","charisma","expression"],Earth:["trust","stability","care"],Metal:["clarity","courage","standards"],Water:["wisdom","intuition","flow"]};
+function pillar(y,m,d){ // 기준 2000-01-01 = 戊午 = 60갑자 54번(0 = 甲子)
+  const days=Math.round((Date.UTC(y,m-1,d)-Date.UTC(2000,0,1))/864e5);
+  const i=((54+days)%60+60)%60; return {i,s:i%10,b:i%12};
+}
+function draw(p){
+  const [hz,hk,yy,el,name]=STEMS[p.s],[bz,bk,an]=BR[p.b],[c1,c2,eko]=EL[el];
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,c2);gr.addColorStop(1,"#0d0b14");g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.globalAlpha=.18;g.fillStyle=c1;g.beginPath();g.arc(W/2,820,460,0,7);g.fill();g.globalAlpha=1;
+  g.strokeStyle=c1;g.lineWidth=6;g.strokeRect(60,60,W-120,H-120);
+  g.textAlign="center";g.fillStyle="#e8b44f";g.font="800 44px Outfit, sans-serif";g.fillText("K-ARO · MY DAY PILLAR",W/2,190);
+  g.fillStyle="#fff";g.font="700 300px 'Gowun Batang','Noto Sans KR',serif";g.fillText(hk+bk,W/2,900);
+  g.fillStyle=c1;g.font="700 120px 'Gowun Batang',serif";g.fillText(hz+bz,W/2,1080);
+  g.fillStyle="#fff";g.font="800 86px Outfit, sans-serif";g.fillText(name,W/2,1280);
+  g.fillStyle="#d9d2e6";g.font="600 54px Outfit, sans-serif";g.fillText(yy+" "+el+"  ×  "+an,W/2,1380);
+  g.fillStyle=c1;g.font="700 64px 'Gowun Batang','Noto Sans KR',serif";g.fillText(eko,W/2,1500);
+  g.fillStyle="#a69fb7";g.font="600 44px Outfit, sans-serif";g.fillText(KEY[el].join("  ·  "),W/2,1600);
+  g.fillStyle="#e8b44f";g.font="800 40px Outfit, sans-serif";g.fillText("find yours → k-aro",W/2,1760);
+  return c.toDataURL("image/png");
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function show(){
+  const v=document.getElementById("d").value;if(!v)return;const [y,m,d]=v.split("-").map(Number);
+  const p=pillar(y,m,d),[hz,hk,yy,el,name,line]=STEMS[p.s],[bz,bk,an]=BR[p.b];
+  const out=document.getElementById("out");
+  const go=()=>{const url=draw(p);
+  out.innerHTML=`<div class="cardwrap"><div><img id="card" src="${url}" alt="K-aro card: ${esc(hk+bk)} ${esc(name)}"><div class="save">Long-press or right-click the card to save and share.</div></div>
+  <div class="read"><div class="ko">${esc(hk+bk)} · ${esc(hz+bz)}</div><h2>${esc(name)}</h2>
+  <div class="chips"><span>${esc(yy)} ${esc(el)}</span><span>${esc(an)} day</span>${KEY[el].map(k=>`<span>${esc(k)}</span>`).join("")}</div>
+  <p>${esc(line)}</p><p>Your day master is <b>${esc(el)}</b> — in Korean, ${esc(EL[el][2])}. The ${esc(an)} adds its own rhythm to how that energy shows up day to day.</p>
+  <div class="lock"><b>Your full Korean saju reading</b><ul><li>All four pillars and your five-element balance</li><li>Your 2027 year ahead, month by month</li><li>Compatibility with a friend or partner</li></ul>
+  <a class="btn" id="buy" href="#">Unlock full reading — $4.99</a><div class="thanks" id="thx" hidden></div></div></div></div>`;
+  const b=document.getElementById("buy");
+  b.onclick=e=>{ if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"ev-buy",event:true});
+    if(FORM_URL){b.href=FORM_URL+(FORM_URL.includes("?")?"&":"?")+"pillar="+encodeURIComponent(hk+bk);b.target="_blank";b.rel="noopener"}
+    else{e.preventDefault();const t=document.getElementById("thx");t.hidden=false;t.textContent="Full readings are coming soon — thanks for your interest!"} };
+  if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"ev-card-"+el.toLowerCase(),event:true});
+  };
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
+}
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();show()});
+</script>
+
+</body>
+</html>
