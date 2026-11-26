@@ -62,7 +62,8 @@ footer{color:var(--mut);font-size:12px;margin-top:30px}
 </div>
 <script>
 /* 설정: 대기자 폼 주소(Tally·구글 폼). 비어 있으면 '고마워요'만 표시 */
-const FORM_URL = "";
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfxTNSvfTK9TS7sww_w0rZI-2032DDyCERWeZgSzqeTxP4X2w/viewform";
+const PILLAR_ENTRY = "entry.979447614";
 const STEMS=[["甲","갑","Yang","Wood","The Great Tree","Upright, a natural leader, grows toward the light no matter what."],
 ["乙","을","Yin","Wood","The Climbing Vine","Flexible and quietly persistent; finds a way around every wall."],
 ["丙","병","Yang","Fire","The Sun","Warm, generous, impossible to ignore when you walk in."],
@@ -110,7 +111,7 @@ function show(){
   <a class="btn" id="buy" href="#">Unlock full reading — $4.99</a><div class="thanks" id="thx" hidden></div></div></div></div>`;
   const b=document.getElementById("buy");
   b.onclick=e=>{ if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"ev-buy",event:true});
-    if(FORM_URL){b.href=FORM_URL+(FORM_URL.includes("?")?"&":"?")+"pillar="+encodeURIComponent(hk+bk);b.target="_blank";b.rel="noopener"}
+    if(FORM_URL){b.href=FORM_URL+"?usp=pp_url&"+PILLAR_ENTRY+"="+encodeURIComponent(hk+bk+" "+hz+bz+" · "+name);b.target="_blank";b.rel="noopener"}
     else{e.preventDefault();const t=document.getElementById("thx");t.hidden=false;t.textContent="Full readings are coming soon — thanks for your interest!"} };
   if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"ev-card-"+el.toLowerCase(),event:true});
   };
